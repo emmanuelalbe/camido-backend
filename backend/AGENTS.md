@@ -24,6 +24,13 @@ Antes de incorporar nuevas herramientas o dependencias, explicar su utilidad y j
 
 Credenciales de base de datos: solo variables de entorno `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASSWORD`. Nunca versionar secretos.
 
+**Pruebas automatizadas y bases de datos (obligatorio)**
+
+- `./mvnw test` ejecuta **solo** pruebas unitarias y de controller con mocks; **no** abre PostgreSQL ni ejecuta Flyway, aunque existan `DB_*` en el entorno.
+- Las pruebas `@SpringBootTest` contra PostgreSQL se ejecutan únicamente con `./mvnw test -Pintegration` y variables **`DB_TEST_*`** (perfil `integration-test`, `application-integration-test.properties`).
+- **Prohibido** usar `DB_*` de desarrollo o producción como base de pruebas. Si `DB_TEST_*` apunta al mismo host y `DB_NAME` que `DB_*`, la suite de integración falla al iniciar.
+- No ejecutar `flyway clean` ni borrar datos masivos en bases compartidas. En integración, solo datos sintéticos con limpieza acotada en `@AfterEach`.
+
 ## 3. Arquitectura
 
 - Monolito modular (MVP); evitar microservicios innecesarios.
@@ -66,3 +73,18 @@ Reglas:
 - No asumir una única carpeta raíz compartida para ambos.
 - Mantener separadas configuraciones y dependencias.
 - Comunicación frontend ↔ backend mediante API REST.
+
+## 6. Mantenimiento, limpieza y escalabilidad
+
+Antes de implementar o modificar funcionalidades, aplicar esta checklist de forma permanente:
+
+1. Revisar si existe código, entidades, tablas, columnas o endpoints reutilizables.
+2. Detectar código duplicado u obsoleto relacionado con la funcionalidad.
+3. Evitar crear estructuras innecesarias.
+4. Preservar los datos históricos y las relaciones existentes.
+5. No modificar migraciones Flyway ya aplicadas.
+6. No eliminar tablas, columnas ni datos sin analizar su impacto y obtener aprobación explícita cuando exista riesgo.
+7. Actualizar las pruebas y la documentación correspondiente.
+8. Informar al finalizar cada bloque qué se agregó, modificó, reutilizó o eliminó.
+
+La limpieza segura debe realizarse progresivamente, dentro del alcance de cada tarea, sin refactorizaciones generales innecesarias.

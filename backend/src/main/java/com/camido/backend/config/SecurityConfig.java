@@ -74,6 +74,9 @@ public class SecurityConfig {
 						.requestMatchers("/api/auth/csrf").permitAll()
 						.requestMatchers(HttpMethod.GET, "/api/categorias").permitAll()
 						.requestMatchers("/api/**").authenticated()
+						// Errores de la API (p. ej. SQL) se despachan a /error. Sin esta regla,
+						// denyAll los convierte en 403 vacío y la UI los muestra como falta de permiso.
+						.requestMatchers("/error").authenticated()
 						.anyRequest().denyAll())
 				.logout(AbstractHttpConfigurer::disable)
 				.formLogin(AbstractHttpConfigurer::disable)

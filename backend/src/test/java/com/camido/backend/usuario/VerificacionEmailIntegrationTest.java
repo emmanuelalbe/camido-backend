@@ -3,7 +3,6 @@ package com.camido.backend.usuario;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.junit.jupiter.api.Assumptions.assumeTrue;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.doAnswer;
 
@@ -16,7 +15,6 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Import;
 import org.springframework.context.annotation.Primary;
@@ -24,14 +22,16 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 
 import com.camido.backend.email.EmailSender;
+import com.camido.backend.support.AbstractPostgresIntegrationTest;
+import com.camido.backend.support.PostgresIntegrationTest;
 
 /**
- * Integración contra PostgreSQL real (variables DB_*).
+ * Integración contra PostgreSQL de pruebas (DB_TEST_*).
  * Crea y elimina únicamente el usuario/token de esta prueba.
  */
-@SpringBootTest
+@PostgresIntegrationTest
 @Import(VerificacionEmailIntegrationTest.CapturaEmailConfig.class)
-class VerificacionEmailIntegrationTest {
+class VerificacionEmailIntegrationTest extends AbstractPostgresIntegrationTest {
 
 	private static final String EMAIL =
 			"e2e.verificacion." + System.currentTimeMillis() + "@example.com";
@@ -60,10 +60,7 @@ class VerificacionEmailIntegrationTest {
 	private UUID usuarioId;
 
 	@BeforeEach
-	void requiereBase() {
-		assumeTrue(System.getenv("DB_HOST") != null && !System.getenv("DB_HOST").isBlank(),
-				"DB_* no configuradas; se omite la integración");
-
+	void prepararUsuarioDePrueba() {
 		doAnswer(inv -> {
 			ultimoEnlace.set(inv.getArgument(1));
 			return null;
